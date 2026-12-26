@@ -14,7 +14,8 @@ function show() {
   const { rows, variants, ready } = LinkChecker.check($("links").value);
   $("summary").textContent = rows.length ? `${ready} of ${rows.length} ${rows.length === 1 ? "link is" : "links are"} ready to use` : "Results";
   $("variants").replaceChildren(...variants.map((v) => { const li = make("li"); li.append(make("b", "", `${v.raws.length} spellings for one ${v.field.replace("utm_", "")}: `), `${v.raws.join(", ")}. The corrected links all use “${v.keep}”.`); return li; }));
-  $("results").replaceChildren(...rows.map((row) => {
+  $("only-row").hidden = !ready;
+  $("results").replaceChildren(...rows.filter((row) => row.problems.length || !$("only").checked).map((row) => {
     const bad = row.problems.some((p) => p.level === "error"), li = make("li", bad ? "error" : row.problems.length ? "warning" : "good");
     const head = make("div", "head"); head.append(make("b", "", bad ? "To fix" : row.problems.length ? "Corrected" : "Ready")); if (row.channel) head.append(make("span", "", `Analytics channel: ${row.channel}`));
     li.append(head, make("code", "", row.clean || row.line));
@@ -25,7 +26,7 @@ function show() {
   results = rows;
   $("copy").disabled = !corrected; $("download").disabled = !rows.length;
 }
-$("links").addEventListener("input", show);
+$("links").addEventListener("input", show); $("only").addEventListener("change", show);
 $("sample").addEventListener("click", () => { $("links").value = EXAMPLE; show(); });
 $("clear").addEventListener("click", () => { $("links").value = ""; show(); $("links").focus(); });
 $("copy").addEventListener("click", async () => {
