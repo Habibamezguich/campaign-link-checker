@@ -16,6 +16,8 @@
 - Email addresses in a link, which Google Analytics forbids
 - Mediums that Analytics would file under "Unassigned"
 
+Copy the corrected links, or download everything as a CSV file for Excel or Google Sheets.
+
 It also shows the channel each link should appear under. This follows the main default channel rules of Google Analytics 4, in simplified form, so check unusual cases in your own reports.
 
 Your links stay in your browser. Nothing is sent anywhere.
