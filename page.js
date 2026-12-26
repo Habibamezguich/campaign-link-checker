@@ -1,0 +1,35 @@
+const $ = (id) => document.getElementById(id);
+const make = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text) el.textContent = text; return el; };
+const EXAMPLE = [
+  "https://example.com/trial?utm_source=LinkedIn&utm_medium=paid-social&utm_campaign=spring-launch",
+  "https://example.com/trial?utm_source=linkedin&utm_medium=paid-social&utm_campaign=Spring%20Launch",
+  "https://example.com/trial?utm_source=linkedin&utm_medium=social&utm_campaign=spring-launch",
+  "https://example.com/trial?utm_source=google&utm_medium=cpc&utm_campaign=spring-launch",
+  "https://example.com/trial?utm_source=june-news&utm_medium=newsletter&utm_campaign=spring-launch&user=ana@example.org",
+  "https://example.com/pricing?utm_source=partner-site",
+].join("\n");
+let corrected = "";
+
+function show() {
+  const { rows, variants, ready } = LinkChecker.check($("links").value);
+  $("summary").textContent = rows.length ? `${ready} of ${rows.length} ${rows.length === 1 ? "link is" : "links are"} ready to use` : "Results";
+  $("variants").replaceChildren(...variants.map((v) => { const li = make("li"); li.append(make("b", "", `${v.raws.length} spellings for one ${v.field.replace("utm_", "")}: `), `${v.raws.join(", ")}. The corrected links all use “${v.keep}”.`); return li; }));
+  $("results").replaceChildren(...rows.map((row) => {
+    const bad = row.problems.some((p) => p.level === "error"), li = make("li", bad ? "error" : row.problems.length ? "warning" : "good");
+    const head = make("div", "head"); head.append(make("b", "", bad ? "To fix" : row.problems.length ? "Corrected" : "Ready")); if (row.channel) head.append(make("span", "", `Analytics channel: ${row.channel}`));
+    li.append(head, make("code", "", row.clean || row.line));
+    if (row.problems.length) { const ul = make("ul"); ul.append(...row.problems.map((p) => make("li", "", p.text))); li.append(ul); }
+    return li;
+  }));
+  corrected = rows.map((r) => r.clean).filter(Boolean).join("\n");
+  $("copy").disabled = !corrected;
+}
+$("links").addEventListener("input", show);
+$("sample").addEventListener("click", () => { $("links").value = EXAMPLE; show(); });
+$("clear").addEventListener("click", () => { $("links").value = ""; show(); $("links").focus(); });
+$("copy").addEventListener("click", async () => {
+  const label = $("copy").textContent;
+  try { await navigator.clipboard.writeText(corrected); $("copy").textContent = "Copied"; } catch { $("copy").textContent = "Copy was blocked by the browser"; }
+  setTimeout(() => { $("copy").textContent = label; }, 1800);
+});
+$("links").value = EXAMPLE; show();
