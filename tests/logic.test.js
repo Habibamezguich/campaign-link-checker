@@ -52,3 +52,9 @@ test("the spreadsheet has one line per link and its notes", () => {
 test("text that a spreadsheet would run as a formula is disarmed, and quotes are kept", () => {
   assert.match(toCSV(check('=HYPERLINK("x")').rows), /"'=HYPERLINK\(""x""\)"/);
 });
+test("push notifications and audio ads have their own channels", () => {
+  assert.equal(channel("app", "push"), "Mobile Push Notifications");
+  assert.equal(channel("app", "web-notification"), "Mobile Push Notifications");
+  assert.equal(channel("spotify", "audio"), "Audio");
+  assert.equal(channel("partner", "brochure"), "Unassigned");
+});
