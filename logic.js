@@ -28,7 +28,9 @@
     if (SEARCH.test(source) || medium === "organic") return "Organic Search";
     if (medium === "affiliate") return "Affiliates";
     if (["referral", "app", "link"].includes(medium)) return "Referral";
+    if (medium === "audio") return "Audio";
     if (source === "sms" || medium === "sms") return "SMS";
+    if (/push$|mobile|notification/.test(medium) || source === "firebase") return "Mobile Push Notifications";
     return "Unassigned";
   }
 
