@@ -1,5 +1,5 @@
 const test = require("node:test"), assert = require("node:assert/strict");
-const { check, channel } = require("../logic.js");
+const { check, channel, toCSV } = require("../logic.js");
 const U = "https://example.com/?";
 const texts = (row) => row.problems.map((p) => p.text).join(" | ");
 
@@ -43,4 +43,12 @@ test("channels follow the main Analytics rules", () => {
   assert.equal(channel("facebook", "social"), "Organic Social");
   assert.equal(channel("june", "email"), "Email");
   assert.equal(channel("site", "banner"), "Display");
+});
+test("the spreadsheet has one line per link and its notes", () => {
+  const lines = toCSV(check(U + "utm_source=Google&utm_medium=cpc&utm_campaign=a\n" + U + "utm_source=google").rows).split("\r\n");
+  assert.equal(lines.length, 3);
+  assert.match(lines[1], /utm_source=google&utm_medium=cpc&utm_campaign=a","Paid Search","utm_source: “Google” has capitals/);
+});
+test("text that a spreadsheet would run as a formula is disarmed, and quotes are kept", () => {
+  assert.match(toCSV(check('=HYPERLINK("x")').rows), /"'=HYPERLINK\(""x""\)"/);
 });

@@ -93,6 +93,12 @@
     return { rows, variants, ready: rows.filter((r) => !r.problems.length).length };
   }
 
-  const api = { check, channel, tidy };
+  /* One line per link, ready for Excel or Google Sheets. A leading = + - @ would run as a formula there, so it is disarmed. */
+  function toCSV(rows) {
+    const cell = (value) => `"${String(value).replace(/^[=+\-@\t]/, "'$&").replace(/"/g, '""')}"`;
+    return [["Original link", "Corrected link", "Analytics channel", "Notes"], ...rows.map((r) => [r.line, r.clean, r.channel, r.problems.map((p) => p.text).join(" ")])].map((line) => line.map(cell).join(",")).join("\r\n");
+  }
+
+  const api = { check, channel, tidy, toCSV };
   if (typeof module !== "undefined") module.exports = api; else root.LinkChecker = api;
 })(globalThis);

@@ -8,7 +8,7 @@ const EXAMPLE = [
   "https://example.com/trial?utm_source=june-news&utm_medium=newsletter&utm_campaign=spring-launch&user=ana@example.org",
   "https://example.com/pricing?utm_source=partner-site",
 ].join("\n");
-let corrected = "";
+let corrected = "", results = [];
 
 function show() {
   const { rows, variants, ready } = LinkChecker.check($("links").value);
@@ -22,7 +22,8 @@ function show() {
     return li;
   }));
   corrected = rows.map((r) => r.clean).filter(Boolean).join("\n");
-  $("copy").disabled = !corrected;
+  results = rows;
+  $("copy").disabled = !corrected; $("download").disabled = !rows.length;
 }
 $("links").addEventListener("input", show);
 $("sample").addEventListener("click", () => { $("links").value = EXAMPLE; show(); });
@@ -31,5 +32,12 @@ $("copy").addEventListener("click", async () => {
   const label = $("copy").textContent;
   try { await navigator.clipboard.writeText(corrected); $("copy").textContent = "Copied"; } catch { $("copy").textContent = "Copy was blocked by the browser"; }
   setTimeout(() => { $("copy").textContent = label; }, 1800);
+});
+$("download").addEventListener("click", () => {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob(["\ufeff" + LinkChecker.toCSV(results)], { type: "text/csv;charset=utf-8" })); // the first character tells Excel to read accents correctly
+  link.download = "campaign-links.csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 });
 $("links").value = EXAMPLE; show();
