@@ -1,5 +1,7 @@
 # Campaign link checker
 
+[![tests](https://github.com/Habibamezguich/campaign-link-checker/actions/workflows/tests.yml/badge.svg)](https://github.com/Habibamezguich/campaign-link-checker/actions/workflows/tests.yml)
+
 **[Open the tool](https://habibamezguich.github.io/campaign-link-checker/)**
 
 `LinkedIn`, `linkedin` and `linked-in` look like three different sources in Google Analytics. This page finds mistakes like that in a list of campaign links and gives back a corrected list.
